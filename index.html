@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВАЖНОЕ ДЕЛО</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffffff; /* БЕЛЫЙ ФОН */
+            color: #000000; /* ЧЕРНЫЙ ТЕКСТ */
+            font-family: 'Russo One', sans-serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* Фон в клеточку (теперь серые линии, чтобы их было видно на белом) */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: -1;
+        }
+
+        /* --- ЕДИНЫЙ КОНТЕЙНЕР --- */
+        .container {
+            max-width: 90%;
+            width: 500px;
+        }
+
+        /* Фотка друга */
+        .funny-photo {
+            width: 300px;
+            height: 300px;
+            object-fit: cover; 
+            border: 5px solid #000; /* Черная рамка (на белом белая не видна) */
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 10px 10px 0px #000; /* Черная жесткая тень */
+            transition: transform 0.1s;
+        }
+
+        .funny-photo:active {
+            transform: scale(0.95);
+        }
+
+        h1 {
+            font-size: 32px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            /* Убрал тень текста, чтобы на белом смотрелось чище, или можно оставить легкую */
+            text-shadow: 2px 2px 0px #ccc; 
+            line-height: 1.2;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            font-family: 'Russo One', sans-serif;
+            font-size: 20px;
+            padding: 15px 40px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            border: 3px solid #000;
+            transition: all 0.1s ease;
+        }
+
+        #yes-btn {
+            background-color: #76FF03; /* Кислотно-зеленый */
+            color: #000;
+            box-shadow: 5px 5px 0px #000;
+            z-index: 10;
+        }
+        
+        #yes-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        #no-btn {
+            background-color: #D50000; /* Красный */
+            color: #fff;
+            box-shadow: 5px 5px 0px #000;
+        }
+
+        #no-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        /* Анимация тряски для кнопки НЕТ */
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img id="main-photo" class="funny-photo" src="andrey.jpg" alt="Андрюха">
+        
+        <h1 id="question-text">АНДРЮХА<br>ПОБРЕЙ МНЕ УХО</h1>
+
+        <div class="buttons">
+            <button id="yes-btn">БЕЗ Б</button>
+            <button id="no-btn">НЕ ХОЧУ</button>
+        </div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const mainText = document.getElementById('question-text');
+        const mainPhoto = document.getElementById('main-photo');
+
+        let yesScale = 1;
+        let noOpacity = 1;
+        
+        // Массив фраз для троллинга
+        const trollPhrases = [
+            "ТЫ ЧЕ?",
+            "КНОПКА НЕ РАБОТАЕТ",
+            "СЛЫШЬ, БРЕЙ",
+            "УХО ЧЕШЕТСЯ",
+            "НЕ БУДЬ ЛОХОМ",
+            "ЖМИ ЗЕЛЕНУЮ",
+            "Я ЗНАЮ ГДЕ ТЫ ЖИВЕШЬ",
+            "АНДРЕЕЕЕЕЙ!"
+        ];
+
+        // Логика кнопки "НЕ ХОЧУ"
+        noBtn.addEventListener('click', () => {
+            // 1. Увеличиваем кнопку ДА
+            yesScale += 0.5; 
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // 2. Меняем текст
+            const randomPhrase = trollPhrases[Math.floor(Math.random() * trollPhrases.length)];
+            mainText.innerText = randomPhrase;
+
+            // 3. Тряска
+            noBtn.classList.add('shake');
+            setTimeout(() => {
+                noBtn.classList.remove('shake');
+            }, 500);
+            
+            // 4. Уменьшаем прозрачность кнопки НЕТ (чтобы она исчезала)
+            noOpacity -= 0.15;
+            if (noOpacity < 0) noOpacity = 0;
+            noBtn.style.opacity = noOpacity;
+            
+            // Если стала совсем прозрачной - убираем курсор
+            if (noOpacity === 0) {
+                noBtn.style.cursor = 'default';
+            }
+        });
+
+        // Логика кнопки "БЕЗ Б"
+        yesBtn.addEventListener('click', () => {
+            // Финальный текст
+            mainText.innerHTML = "КРАСАВА!<br>ЖДУ С БРИТВОЙ 🪒";
+            
+            // Финальная картинка
+            mainPhoto.src = "andrey.jpg"; 
+            
+            // Убираем кнопки
+            document.querySelector('.buttons').style.display = 'none';
+            
+            // Меняем фон на зеленый
+            document.body.style.backgroundColor = "#2E7D32";
+            document.body.style.color = "#fff"; // Возвращаем белый текст на зеленом фоне
+            
+            // Убираем тень текста
+            mainText.style.textShadow = "none";
+        });
+
+    </script>
+</body>
+</html>
